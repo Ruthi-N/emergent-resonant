@@ -26,96 +26,133 @@ function App() {
   const MESSAGE_COOLDOWN = 20000;
   const sessionStartTime = useRef(Date.now());
   
-  // Audio track configuration with all emotion-specific tracks
+  // Audio track configuration with all emotion-specific tracks including Vivaldi
   const vibeConfig = {
     default: {
       background: "linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)",
-      audioTracks: ["https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/beq2aaqj_Calm1.mp3"]
+      audioTracks: [
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/beq2aaqj_Calm1.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/3v0b6fv1_Vivaldi_%20fast%20calm.mp3"
+      ]
     },
     calm: {
       background: "linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%)",
       audioTracks: [
         "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/beq2aaqj_Calm1.mp3",
-        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/xelmpeta_Calm2.mp3"
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/xelmpeta_Calm2.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/3v0b6fv1_Vivaldi_%20fast%20calm.mp3"
       ]
     },
     peaceful: {
       background: "linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%)",
       audioTracks: [
         "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/beq2aaqj_Calm1.mp3",
-        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/xelmpeta_Calm2.mp3"
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/xelmpeta_Calm2.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/3v0b6fv1_Vivaldi_%20fast%20calm.mp3"
       ]
     },
     serene: {
       background: "linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%)",
       audioTracks: [
         "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/beq2aaqj_Calm1.mp3",
-        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/xelmpeta_Calm2.mp3"
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/xelmpeta_Calm2.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/3v0b6fv1_Vivaldi_%20fast%20calm.mp3"
       ]
     },
     anxious: {
       background: "linear-gradient(135deg, #e8dff5 0%, #d4c5e8 100%)",
-      audioTracks: ["https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/fc19r9iy_overwhelmed.mp3"]
+      audioTracks: [
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/fc19r9iy_overwhelmed.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/d3ox0zvv_Vivaldi_%20anxious.mp3"
+      ]
     },
     stressed: {
       background: "linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%)",
-      audioTracks: ["https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/fc19r9iy_overwhelmed.mp3"]
+      audioTracks: [
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/fc19r9iy_overwhelmed.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/d3ox0zvv_Vivaldi_%20anxious.mp3"
+      ]
     },
     overwhelmed: {
       background: "linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%)",
-      audioTracks: ["https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/fc19r9iy_overwhelmed.mp3"]
+      audioTracks: [
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/fc19r9iy_overwhelmed.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/d3ox0zvv_Vivaldi_%20anxious.mp3"
+      ]
     },
     nervous: {
       background: "linear-gradient(135deg, #e8dff5 0%, #d4c5e8 100%)",
-      audioTracks: ["https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/fc19r9iy_overwhelmed.mp3"]
+      audioTracks: [
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/fc19r9iy_overwhelmed.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/d3ox0zvv_Vivaldi_%20anxious.mp3"
+      ]
     },
     worried: {
       background: "linear-gradient(135deg, #e8dff5 0%, #d4c5e8 100%)",
-      audioTracks: ["https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/fc19r9iy_overwhelmed.mp3"]
+      audioTracks: [
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/fc19r9iy_overwhelmed.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/d3ox0zvv_Vivaldi_%20anxious.mp3"
+      ]
     },
     sad: {
       background: "linear-gradient(135deg, #e1f5fe 0%, #b3e5fc 100%)",
       audioTracks: [
         "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/4lg6s5ta_Sad.mp3",
-        "https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/y8cneg5t_Low%20energy.mp3"
+        "https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/y8cneg5t_Low%20energy.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/6q0h1cj4_Vivaldi_%20sad.mp3"
       ]
     },
     melancholic: {
       background: "linear-gradient(135deg, #e1f5fe 0%, #b3e5fc 100%)",
       audioTracks: [
         "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/4lg6s5ta_Sad.mp3",
-        "https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/y8cneg5t_Low%20energy.mp3"
+        "https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/y8cneg5t_Low%20energy.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/6q0h1cj4_Vivaldi_%20sad.mp3"
       ]
     },
     down: {
       background: "linear-gradient(135deg, #e1f5fe 0%, #b3e5fc 100%)",
       audioTracks: [
         "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/4lg6s5ta_Sad.mp3",
-        "https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/y8cneg5t_Low%20energy.mp3"
+        "https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/y8cneg5t_Low%20energy.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/6q0h1cj4_Vivaldi_%20sad.mp3"
       ]
     },
     depressed: {
       background: "linear-gradient(135deg, #e1f5fe 0%, #b3e5fc 100%)",
       audioTracks: [
         "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/4lg6s5ta_Sad.mp3",
-        "https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/y8cneg5t_Low%20energy.mp3"
+        "https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/y8cneg5t_Low%20energy.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/6q0h1cj4_Vivaldi_%20sad.mp3"
       ]
     },
     happy: {
       background: "linear-gradient(135deg, #fff9c4 0%, #fff59d 100%)",
-      audioTracks: ["https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/b1uq7rc7_Uplifting.mp3"]
+      audioTracks: [
+        "https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/b1uq7rc7_Uplifting.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/f2ls9xka_Vivaldi%20happy.mp3"
+      ]
     },
     uplifting: {
       background: "linear-gradient(135deg, #fff9c4 0%, #fff59d 100%)",
-      audioTracks: ["https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/b1uq7rc7_Uplifting.mp3"]
+      audioTracks: [
+        "https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/b1uq7rc7_Uplifting.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/f2ls9xka_Vivaldi%20happy.mp3"
+      ]
     },
     joyful: {
       background: "linear-gradient(135deg, #fff9c4 0%, #fff59d 100%)",
-      audioTracks: ["https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/b1uq7rc7_Uplifting.mp3"]
+      audioTracks: [
+        "https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/b1uq7rc7_Uplifting.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/f2ls9xka_Vivaldi%20happy.mp3"
+      ]
     },
     excited: {
       background: "linear-gradient(135deg, #fff9c4 0%, #fff59d 100%)",
-      audioTracks: ["https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/b1uq7rc7_Uplifting.mp3"]
+      audioTracks: [
+        "https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/b1uq7rc7_Uplifting.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/f2ls9xka_Vivaldi%20happy.mp3"
+      ]
     },
     hopeful: {
       background: "linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%)",
@@ -139,11 +176,17 @@ function App() {
     },
     energized: {
       background: "linear-gradient(135deg, #ffecb3 0%, #ffe082 100%)",
-      audioTracks: ["https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/b1uq7rc7_Uplifting.mp3"]
+      audioTracks: [
+        "https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/b1uq7rc7_Uplifting.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/f2ls9xka_Vivaldi%20happy.mp3"
+      ]
     },
     content: {
       background: "linear-gradient(135deg, #dcedc8 0%, #c5e1a5 100%)",
-      audioTracks: ["https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/beq2aaqj_Calm1.mp3"]
+      audioTracks: [
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/beq2aaqj_Calm1.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/3v0b6fv1_Vivaldi_%20fast%20calm.mp3"
+      ]
     },
     grateful: {
       background: "linear-gradient(135deg, #dcedc8 0%, #c5e1a5 100%)",
@@ -151,15 +194,24 @@ function App() {
     },
     frustrated: {
       background: "linear-gradient(135deg, #ffccbc 0%, #ffab91 100%)",
-      audioTracks: ["https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/fc19r9iy_overwhelmed.mp3"]
+      audioTracks: [
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/fc19r9iy_overwhelmed.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/d3ox0zvv_Vivaldi_%20anxious.mp3"
+      ]
     },
     uncertain: {
       background: "linear-gradient(135deg, #e8eaf6 0%, #c5cae9 100%)",
-      audioTracks: ["https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/1rjym2j0_Contemplative.mp3"]
+      audioTracks: [
+        "https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/1rjym2j0_Contemplative.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/cd2esgy2_Vivaldi%20funny%20or%20confused.mp3"
+      ]
     },
     confused: {
       background: "linear-gradient(135deg, #e8eaf6 0%, #c5cae9 100%)",
-      audioTracks: ["https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/1rjym2j0_Contemplative.mp3"]
+      audioTracks: [
+        "https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/1rjym2j0_Contemplative.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/cd2esgy2_Vivaldi%20funny%20or%20confused.mp3"
+      ]
     }
   };
 
