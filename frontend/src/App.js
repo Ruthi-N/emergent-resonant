@@ -273,25 +273,28 @@ function App() {
     
     newAudio.play().catch(e => console.log("Play error:", e));
     
-    const fadeDuration = 800; // Reduced for smoother feel
+    const fadeDuration = 800;
     const startTime = performance.now();
+    const targetVolume = isMuted ? 0 : 0.3;
     
     const fade = (currentTime) => {
       const elapsed = currentTime - startTime;
       const progress = Math.min(elapsed / fadeDuration, 1);
       
-      oldAudio.volume = Math.max(0, 0.3 * (1 - progress));
-      newAudio.volume = Math.min(0.3, 0.3 * progress);
+      // Ensure volumes stay within valid range [0, 1]
+      const oldVolume = targetVolume * (1 - progress);
+      const newVolume = targetVolume * progress;
+      
+      oldAudio.volume = Math.max(0, Math.min(1, oldVolume));
+      newAudio.volume = Math.max(0, Math.min(1, newVolume));
       
       if (progress < 1) {
         requestAnimationFrame(fade);
       } else {
         oldAudio.pause();
+        oldAudio.volume = 0;
         audioRef.current = newAudio;
-        
-        if (isMuted) {
-          newAudio.volume = 0;
-        }
+        audioRef.current.volume = targetVolume;
       }
     };
     
