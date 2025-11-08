@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import "@/App.css";
 import axios from "axios";
-import { Volume2, VolumeX, SkipForward } from "lucide-react";
+import { Volume2, VolumeX, SkipForward, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -17,42 +17,89 @@ function App() {
   const [reflectionCount, setReflectionCount] = useState(0);
   const [sessionDuration, setSessionDuration] = useState(0);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [hasStartedWriting, setHasStartedWriting] = useState(false);
+  const [isIntroPlaying, setIsIntroPlaying] = useState(true);
   
   const audioRef = useRef(null);
   const typingTimerRef = useRef(null);
   const lastMessageTimestamp = useRef(0);
-  const MESSAGE_COOLDOWN = 20000; // 20 seconds
+  const MESSAGE_COOLDOWN = 20000;
   const sessionStartTime = useRef(Date.now());
   
-  // Audio track configuration with user's custom tracks
+  // Audio track configuration with all emotion-specific tracks
   const vibeConfig = {
     default: {
       background: "linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)",
-      audioTracks: ["https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/1rjym2j0_Contemplative.mp3"]
+      audioTracks: ["https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/beq2aaqj_Calm1.mp3"]
     },
     calm: {
       background: "linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%)",
-      audioTracks: ["https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/1rjym2j0_Contemplative.mp3"]
+      audioTracks: [
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/beq2aaqj_Calm1.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/xelmpeta_Calm2.mp3"
+      ]
     },
     peaceful: {
       background: "linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%)",
-      audioTracks: ["https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/1rjym2j0_Contemplative.mp3"]
+      audioTracks: [
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/beq2aaqj_Calm1.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/xelmpeta_Calm2.mp3"
+      ]
+    },
+    serene: {
+      background: "linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%)",
+      audioTracks: [
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/beq2aaqj_Calm1.mp3",
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/xelmpeta_Calm2.mp3"
+      ]
     },
     anxious: {
       background: "linear-gradient(135deg, #e8dff5 0%, #d4c5e8 100%)",
-      audioTracks: ["https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/1rjym2j0_Contemplative.mp3"]
+      audioTracks: ["https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/fc19r9iy_overwhelmed.mp3"]
     },
     stressed: {
       background: "linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%)",
-      audioTracks: ["https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/1rjym2j0_Contemplative.mp3"]
+      audioTracks: ["https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/fc19r9iy_overwhelmed.mp3"]
+    },
+    overwhelmed: {
+      background: "linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%)",
+      audioTracks: ["https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/fc19r9iy_overwhelmed.mp3"]
+    },
+    nervous: {
+      background: "linear-gradient(135deg, #e8dff5 0%, #d4c5e8 100%)",
+      audioTracks: ["https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/fc19r9iy_overwhelmed.mp3"]
+    },
+    worried: {
+      background: "linear-gradient(135deg, #e8dff5 0%, #d4c5e8 100%)",
+      audioTracks: ["https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/fc19r9iy_overwhelmed.mp3"]
     },
     sad: {
       background: "linear-gradient(135deg, #e1f5fe 0%, #b3e5fc 100%)",
-      audioTracks: ["https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/y8cneg5t_Low%20energy.mp3"]
+      audioTracks: [
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/4lg6s5ta_Sad.mp3",
+        "https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/y8cneg5t_Low%20energy.mp3"
+      ]
     },
     melancholic: {
       background: "linear-gradient(135deg, #e1f5fe 0%, #b3e5fc 100%)",
-      audioTracks: ["https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/y8cneg5t_Low%20energy.mp3"]
+      audioTracks: [
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/4lg6s5ta_Sad.mp3",
+        "https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/y8cneg5t_Low%20energy.mp3"
+      ]
+    },
+    down: {
+      background: "linear-gradient(135deg, #e1f5fe 0%, #b3e5fc 100%)",
+      audioTracks: [
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/4lg6s5ta_Sad.mp3",
+        "https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/y8cneg5t_Low%20energy.mp3"
+      ]
+    },
+    depressed: {
+      background: "linear-gradient(135deg, #e1f5fe 0%, #b3e5fc 100%)",
+      audioTracks: [
+        "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/4lg6s5ta_Sad.mp3",
+        "https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/y8cneg5t_Low%20energy.mp3"
+      ]
     },
     happy: {
       background: "linear-gradient(135deg, #fff9c4 0%, #fff59d 100%)",
@@ -63,6 +110,10 @@ function App() {
       audioTracks: ["https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/b1uq7rc7_Uplifting.mp3"]
     },
     joyful: {
+      background: "linear-gradient(135deg, #fff9c4 0%, #fff59d 100%)",
+      audioTracks: ["https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/b1uq7rc7_Uplifting.mp3"]
+    },
+    excited: {
       background: "linear-gradient(135deg, #fff9c4 0%, #fff59d 100%)",
       audioTracks: ["https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/b1uq7rc7_Uplifting.mp3"]
     },
@@ -92,6 +143,22 @@ function App() {
     },
     content: {
       background: "linear-gradient(135deg, #dcedc8 0%, #c5e1a5 100%)",
+      audioTracks: ["https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/beq2aaqj_Calm1.mp3"]
+    },
+    grateful: {
+      background: "linear-gradient(135deg, #dcedc8 0%, #c5e1a5 100%)",
+      audioTracks: ["https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/391d4iw5_Hope.mp3"]
+    },
+    frustrated: {
+      background: "linear-gradient(135deg, #ffccbc 0%, #ffab91 100%)",
+      audioTracks: ["https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/fc19r9iy_overwhelmed.mp3"]
+    },
+    uncertain: {
+      background: "linear-gradient(135deg, #e8eaf6 0%, #c5cae9 100%)",
+      audioTracks: ["https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/1rjym2j0_Contemplative.mp3"]
+    },
+    confused: {
+      background: "linear-gradient(135deg, #e8eaf6 0%, #c5cae9 100%)",
       audioTracks: ["https://customer-assets.emergentagent.com/job_6f090a65-dba6-441b-b544-b9d91bbe75c4/artifacts/1rjym2j0_Contemplative.mp3"]
     }
   };
@@ -104,32 +171,46 @@ function App() {
     return () => clearInterval(timer);
   }, []);
 
-  // Format time as MM:SS
   const formatTime = (seconds) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  // Initialize audio on mount - play intro music
+  // Initialize intro audio on mount
   useEffect(() => {
     if (audioRef.current) {
-      const defaultTrack = vibeConfig.default.audioTracks[0];
-      audioRef.current.src = defaultTrack;
+      const introTrack = "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/7p9uq70t_Intro.mp3";
+      audioRef.current.src = introTrack;
       audioRef.current.volume = 0.3;
-      audioRef.current.loop = true;
+      audioRef.current.loop = false;
       
-      // Attempt to play intro music
       const playPromise = audioRef.current.play();
       if (playPromise !== undefined) {
         playPromise.catch(error => {
           console.log("Autoplay prevented. User interaction required.", error);
         });
       }
+      
+      // When intro ends, transition to default calm track
+      audioRef.current.onended = () => {
+        setIsIntroPlaying(false);
+        transitionToDefaultMusic();
+      };
     }
   }, []);
 
-  // Crossfade function (TFT-style)
+  const transitionToDefaultMusic = () => {
+    if (!audioRef.current) return;
+    
+    const defaultTrack = vibeConfig.default.audioTracks[0];
+    audioRef.current.src = defaultTrack;
+    audioRef.current.loop = true;
+    audioRef.current.volume = 0.3;
+    audioRef.current.play().catch(e => console.log("Play error:", e));
+  };
+
+  // Optimized crossfade with requestAnimationFrame for smoother transitions
   const crossfadeAudio = useCallback((newTrack) => {
     if (!audioRef.current) return;
     
@@ -138,31 +219,21 @@ function App() {
     newAudio.volume = 0;
     newAudio.loop = true;
     
-    // Start playing new track at zero volume
     newAudio.play().catch(e => console.log("Play error:", e));
     
-    // Crossfade duration: 1500ms
-    const fadeStep = 50;
-    const fadeDuration = 1500;
-    const steps = fadeDuration / fadeStep;
-    const volumeStep = 0.3 / steps;
+    const fadeDuration = 800; // Reduced for smoother feel
+    const startTime = performance.now();
     
-    let currentStep = 0;
-    const fadeInterval = setInterval(() => {
-      currentStep++;
+    const fade = (currentTime) => {
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(elapsed / fadeDuration, 1);
       
-      // Fade out old
-      if (oldAudio.volume > 0) {
-        oldAudio.volume = Math.max(0, oldAudio.volume - volumeStep);
-      }
+      oldAudio.volume = Math.max(0, 0.3 * (1 - progress));
+      newAudio.volume = Math.min(0.3, 0.3 * progress);
       
-      // Fade in new
-      if (newAudio.volume < 0.3) {
-        newAudio.volume = Math.min(0.3, newAudio.volume + volumeStep);
-      }
-      
-      if (currentStep >= steps) {
-        clearInterval(fadeInterval);
+      if (progress < 1) {
+        requestAnimationFrame(fade);
+      } else {
         oldAudio.pause();
         audioRef.current = newAudio;
         
@@ -170,10 +241,11 @@ function App() {
           newAudio.volume = 0;
         }
       }
-    }, fadeStep);
+    };
+    
+    requestAnimationFrame(fade);
   }, [isMuted]);
 
-  // Trigger AI analysis
   const triggerAI = async () => {
     if (!journalText.trim() || journalText.length < 10) return;
     
@@ -187,17 +259,15 @@ function App() {
       
       const { vibe, message } = response.data;
       
-      // Update vibe and background
       if (vibe && vibe !== currentVibe) {
         setCurrentVibe(vibe);
         
-        // Get new track and crossfade
         const newVibeConfig = vibeConfig[vibe] || vibeConfig.default;
-        const newTrack = newVibeConfig.audioTracks[0];
-        crossfadeAudio(newTrack);
+        const tracks = newVibeConfig.audioTracks;
+        const randomTrack = tracks[Math.floor(Math.random() * tracks.length)];
+        crossfadeAudio(randomTrack);
       }
       
-      // Show micro-message (rate limited)
       if (Date.now() - lastMessageTimestamp.current > MESSAGE_COOLDOWN) {
         setMicroMessage(message);
         setShowMessage(true);
@@ -215,19 +285,20 @@ function App() {
     }
   };
 
-  // Handle text change
   const handleTextChange = (e) => {
     const text = e.target.value;
     setJournalText(text);
     
-    // Check for punctuation trigger
+    if (!hasStartedWriting && text.length > 0) {
+      setHasStartedWriting(true);
+    }
+    
     const lastChar = text[text.length - 1];
     if (['.', '?', '!'].includes(lastChar)) {
       triggerAI();
       return;
     }
     
-    // 2-second pause trigger
     if (typingTimerRef.current) {
       clearTimeout(typingTimerRef.current);
     }
@@ -237,7 +308,6 @@ function App() {
     }, 2000);
   };
 
-  // Toggle mute
   const toggleMute = () => {
     if (audioRef.current) {
       if (isMuted) {
@@ -249,7 +319,6 @@ function App() {
     }
   };
 
-  // Skip track (shuffle within current vibe)
   const skipTrack = () => {
     const currentVibeConfig = vibeConfig[currentVibe] || vibeConfig.default;
     const tracks = currentVibeConfig.audioTracks;
@@ -257,23 +326,36 @@ function App() {
     crossfadeAudio(randomTrack);
   };
 
-  // End session
   const handleEndSession = async () => {
     try {
       await axios.post(`${API}/end-session?session_id=${sessionId}`);
       
-      // Show session summary
       const summaryMessage = `Session complete! You reflected ${reflectionCount} time${reflectionCount !== 1 ? 's' : ''}.`;
       setMicroMessage(summaryMessage);
       setShowMessage(true);
       
       setTimeout(() => {
-        // Reset for new session
         setJournalText("");
         setCurrentVibe("default");
         setReflectionCount(0);
         setShowMessage(false);
+        setHasStartedWriting(false);
         sessionStartTime.current = Date.now();
+        
+        // Restart intro music
+        if (audioRef.current) {
+          const introTrack = "https://customer-assets.emergentagent.com/job_mindful-echo-1/artifacts/7p9uq70t_Intro.mp3";
+          audioRef.current.src = introTrack;
+          audioRef.current.loop = false;
+          audioRef.current.volume = 0.3;
+          audioRef.current.play();
+          setIsIntroPlaying(true);
+          
+          audioRef.current.onended = () => {
+            setIsIntroPlaying(false);
+            transitionToDefaultMusic();
+          };
+        }
       }, 4000);
     } catch (error) {
       console.error("Error ending session:", error);
@@ -286,47 +368,53 @@ function App() {
     <div 
       className="app-container" 
       style={{ 
-        background: currentBackground,
-        transition: 'background 1.8s ease-in-out'
+        background: currentBackground
       }}
     >
       <audio ref={audioRef} />
       
-      {/* Header with app name and timer */}
-      <div className="app-header" data-testid="app-header">
-        <h1 className="app-title" data-testid="app-title">Resonance</h1>
-        <div className="session-timer" data-testid="session-timer">{formatTime(sessionDuration)}</div>
+      {/* Top left - Brand */}
+      <div className="brand-section" data-testid="brand-section">
+        <svg className="leaf-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22L6.66 19.7C7.14 19.87 7.64 20 8 20C19 20 22 3 22 3C21 5 14 5.25 9 6.25C4 7.25 2 11.5 2 13.5C2 15.5 3.75 17.25 3.75 17.25C7 8 17 8 17 8Z" fill="#81c784"/>
+        </svg>
+        <span className="brand-text">Resonance</span>
       </div>
 
-      {/* Audio controls */}
-      <div className="audio-controls" data-testid="audio-controls">
-        <Button
+      {/* Top right - Controls */}
+      <div className="top-controls" data-testid="top-controls">
+        <button 
+          className="control-icon-btn"
+          data-testid="timer-display"
+          title={`Session duration: ${formatTime(sessionDuration)}`}
+        >
+          <Clock size={18} />
+          <span className="timer-text">{formatTime(sessionDuration)}</span>
+        </button>
+        <button
           onClick={toggleMute}
-          variant="ghost"
-          size="icon"
-          className="control-btn"
+          className="control-icon-btn"
           data-testid="mute-button"
+          title={isMuted ? "Unmute" : "Mute"}
         >
-          {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
-        </Button>
-        <Button
-          onClick={skipTrack}
-          variant="ghost"
-          size="icon"
-          className="control-btn"
-          data-testid="skip-button"
-        >
-          <SkipForward size={20} />
-        </Button>
+          {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+        </button>
       </div>
 
-      {/* Main journal area */}
-      <div className="journal-container" data-testid="journal-container">
+      {/* Main content card */}
+      <div className="content-card" data-testid="content-card">
+        {!hasStartedWriting ? (
+          <div className="welcome-content">
+            <h1 className="welcome-title" data-testid="welcome-title">A space for your thoughts</h1>
+            <p className="welcome-subtitle" data-testid="welcome-subtitle">Begin writing to start your journey</p>
+          </div>
+        ) : null}
+        
         <textarea
           value={journalText}
           onChange={handleTextChange}
-          placeholder="Begin writing... let your thoughts flow."
-          className="journal-textarea"
+          placeholder={hasStartedWriting ? "" : ""}
+          className={`journal-input ${hasStartedWriting ? 'active' : 'initial'}`}
           data-testid="journal-textarea"
           aria-label="Journal entry textarea"
         />
@@ -334,16 +422,16 @@ function App() {
 
       {/* Analyzing indicator */}
       {isAnalyzing && (
-        <div className="analyzing-pulse" data-testid="analyzing-indicator">
-          <span className="pulse-dot"></span>
-          <span className="pulse-text">Reflecting...</span>
+        <div className="analyzing-indicator" data-testid="analyzing-indicator">
+          <span className="pulse-circle"></span>
+          <span className="analyzing-text">Reflecting...</span>
         </div>
       )}
 
       {/* Micro-message */}
       {showMessage && (
         <div 
-          className={`micro-message ${showMessage ? 'fade-in' : 'fade-out'}`}
+          className={`support-message ${showMessage ? 'show' : ''}`}
           data-testid="micro-message"
         >
           {microMessage}
@@ -351,13 +439,19 @@ function App() {
       )}
 
       {/* End session button */}
-      <Button
+      <button
         onClick={handleEndSession}
-        className="end-session-btn"
+        className="end-session-button"
         data-testid="end-session-button"
       >
         End Session
-      </Button>
+      </button>
+      
+      <div className="shortcuts-hint" data-testid="shortcuts-hint">
+        <span className="shortcut-item">Ctrl + End</span>
+        <span className="shortcut-divider">•</span>
+        <span className="shortcut-item">Esc Clear</span>
+      </div>
     </div>
   );
 }
