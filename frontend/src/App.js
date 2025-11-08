@@ -382,7 +382,7 @@ function App() {
     try {
       await axios.post(`${API}/end-session?session_id=${sessionId}`);
       
-      const summaryMessage = `Session complete! You reflected ${reflectionCount} time${reflectionCount !== 1 ? 's' : ''}.`;
+      const summaryMessage = "Session complete. Take care of yourself.";
       setMicroMessage(summaryMessage);
       setShowMessage(true);
       
