@@ -444,6 +444,14 @@ function App() {
           <span className="timer-text">{formatTime(sessionDuration)}</span>
         </button>
         <button
+          onClick={skipTrack}
+          className="control-icon-btn"
+          data-testid="skip-button"
+          title="Skip to next track"
+        >
+          <SkipForward size={18} />
+        </button>
+        <button
           onClick={toggleMute}
           className="control-icon-btn"
           data-testid="mute-button"
