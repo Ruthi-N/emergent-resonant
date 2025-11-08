@@ -9,7 +9,8 @@ from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
-from emergentintegrations.llm.chat import LlmChat, UserMessage
+from openai import OpenAI
+
 
 
 ROOT_DIR = Path(__file__).parent
@@ -67,30 +68,29 @@ async def analyze_emotion(request: EmotionAnalysisRequest):
     """
     try:
         # Initialize LLM chat
-        chat = LlmChat(
-            api_key=EMERGENT_LLM_KEY,
-            session_id=request.session_id,
-            system_message="""You are an empathetic emotional intelligence assistant.
+        client = OpenAI(api_key=EMERGENT_LLM_KEY)
+
+        system_message = """You are an empathetic emotional intelligence assistant.
 Analyze the user's journal text and respond with JSON in this exact format:
 {
   "vibe": "calm" | "anxious" | "sad" | "happy" | "stressed" | "peaceful" | "hopeful" | "contemplative" | "overwhelmed" | "grateful" | "frustrated" | "energized" | "melancholic" | "content" | "uncertain",
   "intensity": 1-10,
   "message": "brief supportive message (max 12 words)"
 }
+- Detect synonyms and nuanced expressions
+- Be warm, validating, and return ONLY JSON.
+"""
 
-Emotion detection guidelines:
-- Detect all variations: calm/peaceful/serene, anxious/worried/nervous/stressed, sad/melancholic/down/depressed, happy/joyful/excited/uplifting, hopeful/optimistic, contemplative/reflective/thoughtful
-- Consider synonyms and nuanced expressions of emotion
-- The message should validate their feelings without trying to fix them
-- Be warm, non-judgmental, and supportive
-- Return ONLY valid JSON, no additional text"""
-        ).with_model("openai", "gpt-4o-mini")
-        
-        # Create user message
-        user_message = UserMessage(text=f"Analyze this journal entry: {request.text}")
-        
-        # Get AI response
-        response_text = await chat.send_message(user_message)
+        response = client.chat.completions.create(
+    model="gpt-4o-mini",
+    messages=[
+        {"role": "system", "content": system_message},
+        {"role": "user", "content": f"Analyze this journal entry: {request.text}"}
+    ]
+)
+
+        response_text = response.choices[0].message.content
+
         
         # Parse JSON response
         import json
